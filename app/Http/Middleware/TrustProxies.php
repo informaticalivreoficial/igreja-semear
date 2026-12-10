@@ -10,9 +10,13 @@ class TrustProxies extends Middleware
     /**
      * The trusted proxies for this application.
      *
+     * O site fica atrás do Traefik do Coolify (container), que termina o TLS e
+     * repassa o X-Forwarded-Proto. Sem confiar no proxy o Laravel acha que a
+     * requisição é http e gera redirects (ex.: modo manutenção) para http://.
+     *
      * @var array|string|null
      */
-    protected $proxies;
+    protected $proxies = '*';
 
     /**
      * The headers that should be used to detect proxies.
