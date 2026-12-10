@@ -25,6 +25,12 @@ class MaintenanceMode
             return $next($request);
         }
 
+        // O sitemap continua disponível: é metadado para buscadores (e o botão
+        // "Visualizar Sitemap" do admin).
+        if ($request->routeIs('web.sitemap', 'web.sitemap.xml')) {
+            return $next($request);
+        }
+
         if (Auth::check() && Auth::user()->hasRole(['super admin', 'admin', 'pastor', 'lider'])) {
             return $next($request);
         }

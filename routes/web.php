@@ -71,6 +71,9 @@ Route::group(['as' => 'web.', 'middleware' => ['maintenance']], function () {
     /** FEED */
     Route::get('feed', [RssFeedController::class, 'feed'])->name('feed');
     Route::get('/politica-de-privacidade', [WebController::class, 'politica'])->name('politica');
+    // O sitemap é servido pela aplicação: o arquivo em public/ é gerado pelo
+    // cron e vive dentro do container, então some a cada deploy.
+    Route::get('/sitemap.xml', [WebController::class, 'sitemap'])->name('sitemap.xml');
     Route::get('/sitemap', [WebController::class, 'sitemap'])->name('sitemap');
 
     // ****************************** Doações *****************************************/

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Config;
 use App\Services\Sitemap\SitemapService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -59,5 +60,22 @@ class SitemapTest extends TestCase
         $this->get('/sitemap')
             ->assertOk()
             ->assertHeader('Content-Type', 'application/xml');
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml');
+    }
+
+    public function test_sitemap_continua_acessivel_no_modo_manutencao(): void
+    {
+        Config::create([
+            'app_name' => 'Semear',
+            'template' => 'default',
+            'maintenance_mode' => true,
+        ]);
+
+        // A home redireciona, mas o sitemap (metadado de SEO) segue no ar.
+        $this->get('/')->assertRedirect(route('web.manutencao'));
+        $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml');
     }
 }
