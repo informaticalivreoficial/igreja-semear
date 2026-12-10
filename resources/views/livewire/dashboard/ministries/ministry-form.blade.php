@@ -129,7 +129,7 @@
                                     <span class="error erro-feedback">{{ $message }}</span>
                                 @enderror
                                 @if ($ministry->cover)
-                                    <img src="{{ Storage::disk('public')->url($ministry->cover) }}" class="mt-2 rounded-lg border border-slate-200" style="max-height: 120px;">
+                                    <img src="{{ \App\Support\Uploads::urlOrNull($ministry->cover) }}" class="mt-2 rounded-lg border border-slate-200" style="max-height: 120px;">
                                 @endif
                             </div>
                         </div>

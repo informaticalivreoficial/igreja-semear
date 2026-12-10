@@ -14,11 +14,11 @@ use App\Notifications\NewEventRegistration;
 use App\Notifications\NewPrayerRequest;
 use App\Support\ImageService;
 use App\Support\Seo;
+use App\Support\Uploads;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 
 class MemberAreaController extends Controller
 {
@@ -151,9 +151,7 @@ class MemberAreaController extends Controller
         }
 
         if ($request->hasFile('foto')) {
-            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-                Storage::disk('public')->delete($user->avatar);
-            }
+            Uploads::delete($user->avatar);
 
             $avatar = ImageService::storeWebp($request->file('foto'), 'users');
             $user->avatar = $avatar;

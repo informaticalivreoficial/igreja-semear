@@ -6,10 +6,10 @@ use App\Models\Family;
 use App\Models\Ministry;
 use App\Models\User;
 use App\Support\ImageService;
+use App\Support\Uploads;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Spatie\Permission\Models\Role;
@@ -210,9 +210,7 @@ class Form extends Component
         ];
 
         if ($this->foto) {
-            if ($this->user?->avatar && Storage::disk('public')->exists($this->user->avatar)) {
-                Storage::disk('public')->delete($this->user->avatar);
-            }
+            Uploads::delete($this->user?->avatar);
 
             $data['avatar'] = ImageService::storeWebp($this->foto, 'users');
         }

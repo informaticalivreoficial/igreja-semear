@@ -5,8 +5,8 @@ namespace App\Livewire\Dashboard\Ministries;
 use App\Models\Ministry;
 use App\Models\User;
 use App\Support\ImageService;
+use App\Support\Uploads;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -115,9 +115,7 @@ class MinistryForm extends Component
         ];
 
         if ($this->cover instanceof TemporaryUploadedFile) {
-            if (! empty($this->ministry->cover) && Storage::disk('public')->exists($this->ministry->cover)) {
-                Storage::disk('public')->delete($this->ministry->cover);
-            }
+            Uploads::delete($this->ministry->cover);
             $data['cover'] = ImageService::storeWebp($this->cover, 'ministries');
         }
 

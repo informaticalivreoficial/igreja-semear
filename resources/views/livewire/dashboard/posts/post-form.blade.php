@@ -190,10 +190,10 @@
                                         dragged = null;
                                     }
                                 ">
-                                <img src="{{ Storage::url($savedImage->path) }}"
+                                <img src="{{ \App\Support\Uploads::urlOrNull($savedImage->path) }}"
                                     class="h-32 w-32 cursor-pointer rounded-lg border object-cover
                                             {{ $savedImage->cover ? 'ring-4 ring-forest-500' : '' }}"
-                                    @click="showModal = true; imageUrl = '{{ Storage::url($savedImage->path) }}'">
+                                    @click="showModal = true; imageUrl = '{{ \App\Support\Uploads::urlOrNull($savedImage->path) }}'">
 
                                 <button type="button"
                                         wire:click="removeSavedImage({{ $savedImage->id }})"

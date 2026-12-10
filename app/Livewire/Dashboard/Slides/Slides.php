@@ -3,7 +3,7 @@
 namespace App\Livewire\Dashboard\Slides;
 
 use App\Models\Slide;
-use Illuminate\Support\Facades\Storage;
+use App\Support\Uploads;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -90,9 +90,7 @@ class Slides extends Component
         $slide = Slide::findOrFail($id);
 
         $imagePath = $slide->image;
-        if ($imagePath && Storage::disk('public')->exists($imagePath)) {
-            Storage::disk('public')->delete($imagePath);
-        }
+        Uploads::delete($imagePath);
 
         $slide->delete();
 

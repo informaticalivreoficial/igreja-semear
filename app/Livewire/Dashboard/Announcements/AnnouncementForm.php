@@ -3,8 +3,8 @@
 namespace App\Livewire\Dashboard\Announcements;
 
 use App\Models\Announcement;
+use App\Support\Uploads;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -74,9 +74,9 @@ class AnnouncementForm extends Component
 
         if ($this->cover) {
             if ($this->announcement->exists && $this->announcement->cover) {
-                Storage::disk('public')->delete($this->announcement->cover);
+                Uploads::delete($this->announcement->cover);
             }
-            $data['cover'] = $this->cover->store('announcements', 'public');
+            $data['cover'] = Uploads::store($this->cover, 'announcements');
         }
 
         if ($this->announcement->exists) {

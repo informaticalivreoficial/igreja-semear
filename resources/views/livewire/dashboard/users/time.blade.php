@@ -37,8 +37,8 @@
                                     </p>
                                 </div>
                                 @php
-                                    if (!empty($user->avatar) && \Illuminate\Support\Facades\Storage::exists($user->avatar)) {
-                                        $cover = \Illuminate\Support\Facades\Storage::url($user->avatar);
+                                    if (!empty($user->avatar) && \App\Support\Uploads::exists($user->avatar)) {
+                                        $cover = \App\Support\Uploads::urlOrNull($user->avatar);
                                     } else {
                                         if ($user->gender == 'masculino') {
                                             $cover = url(asset('theme/images/avatar5.png'));

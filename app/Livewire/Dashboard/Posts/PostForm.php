@@ -8,8 +8,8 @@ use App\Models\Post;
 use App\Models\PostGb;
 use App\Models\User;
 use App\Support\ImageService;
+use App\Support\Uploads;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -303,7 +303,7 @@ class PostForm extends Component
     {
         $image = PostGb::find($id);
         if ($image) {
-            Storage::disk('public')->delete($image->path);
+            Uploads::delete($image->path);
             $image->delete();
             $this->savedImages = collect($this->savedImages)->filter(fn ($img) => $img->id !== $id);
             $this->post->refresh(); // Para garantir que os dados estejam atualizados

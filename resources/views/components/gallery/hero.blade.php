@@ -7,7 +7,7 @@
     use Illuminate\Support\Facades\Storage;
     $images = collect($images)->values();
     $gallery = $images
-        ->map(fn ($image) => Storage::url($image->path))
+        ->map(fn ($image) => \App\Support\Uploads::urlOrNull($image->path))
         ->values();
     $total = $gallery->count();
 @endphp

@@ -16,8 +16,8 @@
             <div class="h-24 bg-gradient-to-r from-forest-900 to-forest-600"></div>
             <div class="px-6 pb-6">
                 @php
-                    if(!empty($user->avatar) && \Illuminate\Support\Facades\Storage::exists($user->avatar)){
-                        $cover = \Illuminate\Support\Facades\Storage::url($user->avatar);
+                    if(!empty($user->avatar) && \App\Support\Uploads::exists($user->avatar)){
+                        $cover = \App\Support\Uploads::urlOrNull($user->avatar);
                     } else {
                         if($user->gender == 'masculino'){
                             $cover = url(asset('theme/images/avatar5.png'));

@@ -17,8 +17,8 @@
                     {{-- Foto --}}
                     <div class="flex flex-col items-center">
                         @php
-                            if (!empty($user?->avatar) && Storage::exists($user->avatar)) {
-                                $cover = Storage::url($user->avatar);
+                            if (!empty($user?->avatar) && \App\Support\Uploads::exists($user->avatar)) {
+                                $cover = \App\Support\Uploads::urlOrNull($user->avatar);
                             } else {
                                 $cover = asset('theme/images/avatar3.png');
                             }

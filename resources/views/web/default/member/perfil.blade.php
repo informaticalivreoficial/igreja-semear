@@ -34,8 +34,8 @@
                     <h2 class="font-display text-lg font-bold text-brand-900">Foto do perfil</h2>
                     <div class="mt-4 flex items-center gap-5">
                         <div class="relative">
-                            @if($member->avatar && \Illuminate\Support\Facades\Storage::disk('public')->exists($member->avatar))
-                                <img id="avatar-preview" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($member->avatar) }}" alt="Foto do perfil" class="h-20 w-20 rounded-full object-cover ring-2 ring-brand-200">
+                            @if($member->avatar && \App\Support\Uploads::exists($member->avatar))
+                                <img id="avatar-preview" src="{{ \App\Support\Uploads::urlOrNull($member->avatar) }}" alt="Foto do perfil" class="h-20 w-20 rounded-full object-cover ring-2 ring-brand-200">
                             @else
                                 <div id="avatar-preview" class="flex h-20 w-20 items-center justify-center rounded-full bg-brand-600 text-2xl font-bold text-white ring-2 ring-brand-200">
                                     {{ strtoupper(substr($member->name, 0, 1)) }}

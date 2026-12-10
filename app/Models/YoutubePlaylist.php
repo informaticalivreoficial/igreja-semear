@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\Uploads;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class YoutubePlaylist extends Model
 {
@@ -27,8 +27,8 @@ class YoutubePlaylist extends Model
 
     public function thumbnail()
     {
-        if (! empty($this->cover) && Storage::disk('public')->exists($this->cover)) {
-            return Storage::url($this->cover);
+        if (! empty($this->cover) && Uploads::exists($this->cover)) {
+            return Uploads::disk()->url($this->cover);
         }
 
         return 'https://img.youtube.com/vi/'.$this->youtube_id.'/hqdefault.jpg';

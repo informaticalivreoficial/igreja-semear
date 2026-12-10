@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\Uploads;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Slide extends Model
@@ -58,20 +58,16 @@ class Slide extends Model
      */
     public function getImageUrlAttribute()
     {
-        if (empty($this->image)) {
-            return '';
-        }
-
-        return Storage::disk('public')->url($this->image);
+        return Uploads::urlOrNull($this->image) ?? '';
     }
 
     public function imageUrl()
     {
-        if (empty($this->image) || ! Storage::disk('public')->exists($this->image)) {
+        if (empty($this->image)) {
             return url(asset('backend/assets/images/image.jpg'));
         }
 
-        return Storage::disk('public')->url($this->image);
+        return Uploads::url($this->image, url(asset('backend/assets/images/image.jpg')));
     }
 
     public function setExpiresAtAttribute($value)

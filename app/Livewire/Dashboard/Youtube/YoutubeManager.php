@@ -5,8 +5,8 @@ namespace App\Livewire\Dashboard\Youtube;
 use App\Models\Config;
 use App\Models\YoutubePlaylist;
 use App\Models\YoutubeVideo;
+use App\Support\Uploads;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -493,16 +493,14 @@ class YoutubeManager extends Component
 
     protected function storeCoverWebp($file, string $folder): string
     {
-        $path = $file->store('youtube/'.$folder, 'public');
+        $path = Uploads::store($file, 'youtube/'.$folder);
 
         return $path;
     }
 
     protected function deleteCover(string $path): void
     {
-        if (Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
-        }
+        Uploads::delete($path);
     }
 
     public function render()

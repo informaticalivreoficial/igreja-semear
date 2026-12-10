@@ -116,7 +116,7 @@
                                         <p class="mt-1 text-xs text-slate-500">Pré-visualização da nova imagem</p>
                                     </div>
                                 @elseif ($event->cover)
-                                    <img src="{{ Storage::disk('public')->url($event->cover) }}" alt="Capa atual"
+                                    <img src="{{ \App\Support\Uploads::urlOrNull($event->cover) }}" alt="Capa atual"
                                         class="mt-2 rounded-lg border border-slate-200" style="max-height: 160px;">
                                 @endif
                             </div>

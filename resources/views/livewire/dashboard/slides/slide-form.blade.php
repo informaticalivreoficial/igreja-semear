@@ -71,7 +71,7 @@
                         @enderror
                         @if ($imagePath)
                             <div class="mt-2">
-                                <img src="{{ Storage::disk('public')->url($imagePath) }}" alt="Prévia"
+                                <img src="{{ \App\Support\Uploads::urlOrNull($imagePath) }}" alt="Prévia"
                                     class="rounded-lg border border-slate-200" style="max-height: 120px;">
                             </div>
                         @endif

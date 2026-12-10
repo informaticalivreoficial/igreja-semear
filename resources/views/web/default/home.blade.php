@@ -18,7 +18,7 @@
                 >
                     @if($slide->image)
                         <img
-                            src="{{ \Illuminate\Support\Facades\Storage::url($slide->image) }}"
+                            src="{{ \App\Support\Uploads::urlOrNull($slide->image) }}"
                             alt="{{ $slide->title }}"
                             class="h-full w-full object-cover opacity-50"
                         >

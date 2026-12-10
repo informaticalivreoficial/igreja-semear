@@ -12,8 +12,8 @@
 
 <aside x-data="{ open: false }" class="shrink-0 lg:w-64">
     <div class="flex items-center gap-3 rounded-2xl border border-brand-100 bg-white p-4 shadow-sm">
-        @if($member->avatar && \Illuminate\Support\Facades\Storage::disk('public')->exists($member->avatar))
-            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($member->avatar) }}" alt="{{ $member->name }}" class="h-12 w-12 rounded-full object-cover ring-2 ring-brand-200">
+        @if($member->avatar && \App\Support\Uploads::exists($member->avatar))
+            <img src="{{ \App\Support\Uploads::urlOrNull($member->avatar) }}" alt="{{ $member->name }}" class="h-12 w-12 rounded-full object-cover ring-2 ring-brand-200">
         @else
             <div class="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-lg font-bold text-white">
                 {{ strtoupper(substr($member->name, 0, 1)) }}

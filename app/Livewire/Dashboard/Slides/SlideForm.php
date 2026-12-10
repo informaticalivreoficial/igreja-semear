@@ -3,7 +3,7 @@
 namespace App\Livewire\Dashboard\Slides;
 
 use App\Models\Slide;
-use Illuminate\Support\Facades\Storage;
+use App\Support\Uploads;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -80,9 +80,9 @@ class SlideForm extends Component
 
         if ($this->image) {
             if ($this->slide?->exists && $this->imagePath) {
-                Storage::disk('public')->delete($this->imagePath);
+                Uploads::delete($this->imagePath);
             }
-            $this->imagePath = $this->image->store('slides', 'public');
+            $this->imagePath = Uploads::store($this->image, 'slides');
         }
 
         $slug = Str::slug($this->title);

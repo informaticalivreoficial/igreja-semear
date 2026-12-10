@@ -3,9 +3,9 @@
 namespace App\Livewire\Dashboard;
 
 use App\Models\Config;
+use App\Support\Uploads;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Intervention\Image\Drivers\Gd\Driver;
@@ -81,9 +81,7 @@ class Settings extends Component
     {
         if ($file instanceof TemporaryUploadedFile) {
             // Deleta a antiga
-            if (! empty($this->configData[$key]) && Storage::disk('public')->exists($this->configData[$key])) {
-                Storage::disk('public')->delete($this->configData[$key]);
-            }
+            Uploads::delete($this->configData[$key]);
 
             // Converte e salva como .webp
             $path = $this->storeImageWebp($key, $file);
@@ -123,7 +121,7 @@ class Settings extends Component
 
         $filename = 'config/'.$key.'-'.Str::uuid().'.webp';
 
-        Storage::disk('public')->put($filename, (string) $image->toWebp(82));
+        Uploads::put($filename, (string) $image->toWebp(82));
 
         return $filename;
     }
@@ -317,65 +315,37 @@ class Settings extends Component
 
     public function getLogo()
     {
-        if (empty($this->configData['logo']) || ! Storage::disk('public')->exists($this->configData['logo'])) {
-            return url(asset('theme/images/image.jpg'));
-        }
-
-        return Storage::url($this->configData['logo']);
+        return Uploads::url($this->configData['logo'] ?? null);
     }
 
     public function getLogoadmin()
     {
-        if (empty($this->configData['logo_admin']) || ! Storage::disk('public')->exists($this->configData['logo_admin'])) {
-            return url(asset('theme/images/image.jpg'));
-        }
-
-        return Storage::url($this->configData['logo_admin']);
+        return Uploads::url($this->configData['logo_admin'] ?? null);
     }
 
     public function getLogofooter()
     {
-        if (empty($this->configData['logo_footer']) || ! Storage::disk('public')->exists($this->configData['logo_footer'])) {
-            return url(asset('theme/images/image.jpg'));
-        }
-
-        return Storage::url($this->configData['logo_footer']);
+        return Uploads::url($this->configData['logo_footer'] ?? null);
     }
 
     public function getfaveicon()
     {
-        if (empty($this->configData['favicon']) || ! Storage::disk('public')->exists($this->configData['favicon'])) {
-            return url(asset('theme/images/image.jpg'));
-        }
-
-        return Storage::url($this->configData['favicon']);
+        return Uploads::url($this->configData['favicon'] ?? null);
     }
 
     public function getwatermark()
     {
-        if (empty($this->configData['watermark']) || ! Storage::disk('public')->exists($this->configData['watermark'])) {
-            return url(asset('theme/images/image.jpg'));
-        }
-
-        return Storage::url($this->configData['watermark']);
+        return Uploads::url($this->configData['watermark'] ?? null);
     }
 
     public function getmetaimg()
     {
-        if (empty($this->configData['metaimg']) || ! Storage::disk('public')->exists($this->configData['metaimg'])) {
-            return url(asset('theme/images/image.jpg'));
-        }
-
-        return Storage::url($this->configData['metaimg']);
+        return Uploads::url($this->configData['metaimg'] ?? null);
     }
 
     public function getheadersite()
     {
-        if (empty($this->configData['imgheader']) || ! Storage::disk('public')->exists($this->configData['imgheader'])) {
-            return url(asset('theme/images/image.jpg'));
-        }
-
-        return Storage::url($this->configData['imgheader']);
+        return Uploads::url($this->configData['imgheader'] ?? null);
     }
 
     /**
@@ -436,9 +406,7 @@ class Settings extends Component
         foreach ($images as $key => $file) {
             if ($file instanceof TemporaryUploadedFile) {
                 // Apaga a imagem antiga, se existir
-                if (! empty($this->configData[$key]) && Storage::disk('public')->exists($this->configData[$key])) {
-                    Storage::disk('public')->delete($this->configData[$key]);
-                }
+                Uploads::delete($this->configData[$key]);
 
                 // Converte e salva como .webp
                 $this->configData[$key] = $this->storeImageWebp($key, $file);

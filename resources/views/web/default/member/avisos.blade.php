@@ -21,7 +21,7 @@
                 @forelse($avisos as $aviso)
                     <article id="aviso-{{ $aviso->id }}" class="mb-5 overflow-hidden rounded-2xl border border-brand-100 bg-white shadow-sm">
                         @if($aviso->cover)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::url($aviso->cover) }}" alt="{{ $aviso->title }}" class="h-48 w-full object-cover">
+                            <img src="{{ \App\Support\Uploads::urlOrNull($aviso->cover) }}" alt="{{ $aviso->title }}" class="h-48 w-full object-cover">
                         @endif
                         <div class="p-6">
                             <p class="text-xs font-semibold uppercase tracking-wide text-brand-600">

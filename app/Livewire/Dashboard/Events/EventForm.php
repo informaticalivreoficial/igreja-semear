@@ -4,8 +4,8 @@ namespace App\Livewire\Dashboard\Events;
 
 use App\Models\Event;
 use App\Support\ImageService;
+use App\Support\Uploads;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -128,9 +128,7 @@ class EventForm extends Component
         ];
 
         if ($this->cover instanceof TemporaryUploadedFile) {
-            if (! empty($this->event->cover) && Storage::disk('public')->exists($this->event->cover)) {
-                Storage::disk('public')->delete($this->event->cover);
-            }
+            Uploads::delete($this->event->cover);
             $data['cover'] = $this->storeCoverWebp($this->cover);
         }
 

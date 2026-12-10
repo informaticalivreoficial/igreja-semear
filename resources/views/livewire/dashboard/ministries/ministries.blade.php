@@ -41,7 +41,7 @@
                                 <td>
                                     <div class="flex items-center gap-3">
                                         @if ($ministry->cover)
-                                            <img src="{{ Storage::disk('public')->url($ministry->cover) }}"
+                                            <img src="{{ \App\Support\Uploads::urlOrNull($ministry->cover) }}"
                                                 alt="{{ $ministry->name }}"
                                                 class="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover">
                                         @else

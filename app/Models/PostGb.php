@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\Uploads;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class PostGb extends Model
 {
@@ -34,11 +34,11 @@ class PostGb extends Model
      */
     public function getUrlCroppedAttribute()
     {
-        return Storage::url($this->path);
+        return Uploads::urlOrNull($this->path);
     }
 
     public function getUrlImageAttribute()
     {
-        return Storage::url($this->path);
+        return Uploads::urlOrNull($this->path);
     }
 }

@@ -54,7 +54,7 @@
                     @if($evento->cover)
                         <div class="aspect-[16/9] overflow-hidden">
                             <img
-                                src="{{ \Illuminate\Support\Facades\Storage::url($evento->cover) }}"
+                                src="{{ \App\Support\Uploads::urlOrNull($evento->cover) }}"
                                 alt="{{ $evento->title }}"
                                 class="h-full w-full object-cover"
                             >

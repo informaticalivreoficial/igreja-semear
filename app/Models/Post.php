@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\Uploads;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Post extends Model
@@ -111,12 +111,11 @@ class Post extends Model
             $cover = $images->first(['path']);
         }
 
-        if (empty($cover['path']) || ! Storage::disk()->exists($cover['path'])) {
+        if (empty($cover['path']) || ! Uploads::exists($cover['path'])) {
             return url(asset('theme/images/image.jpg'));
         }
 
-        // return Storage::url(Cropper::thumb($cover['path'], 720, 480));
-        return Storage::url($cover['path']);
+        return Uploads::disk()->url($cover['path']);
     }
 
     public function nocover()
@@ -129,11 +128,11 @@ class Post extends Model
             $cover = $images->first(['path']);
         }
 
-        if (empty($cover['path']) || ! Storage::disk()->exists($cover['path'])) {
+        if (empty($cover['path']) || ! Uploads::exists($cover['path'])) {
             return url(asset('theme/images/image.jpg'));
         }
 
-        return Storage::url($cover['path']);
+        return Uploads::disk()->url($cover['path']);
     }
 
     public function setPublishAtAttribute($value)

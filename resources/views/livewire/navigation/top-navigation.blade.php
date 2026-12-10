@@ -1,6 +1,6 @@
 @php
-    if (!empty(auth()->user()->avatar) && Storage::exists(auth()->user()->avatar)) {
-        $cover = Storage::url(auth()->user()->avatar);
+    if (!empty(auth()->user()->avatar) && \App\Support\Uploads::exists(auth()->user()->avatar)) {
+        $cover = \App\Support\Uploads::urlOrNull(auth()->user()->avatar);
     } else {
         if (auth()->user()->gender == 'masculino') {
             $cover = asset('theme/images/avatar5.png');
