@@ -47,7 +47,7 @@
                         </div>
                     @elseif ($announcement?->exists && $announcement->cover)
                         <div class="mt-2">
-                            <img src="{{ asset('storage/'.$announcement->cover) }}" alt="Capa atual" class="h-32 rounded-lg object-cover">
+                            <img src="{{ Storage::disk('public')->url($announcement->cover) }}" alt="Capa atual" class="h-32 rounded-lg object-cover">
                         </div>
                     @endif
                 </div>

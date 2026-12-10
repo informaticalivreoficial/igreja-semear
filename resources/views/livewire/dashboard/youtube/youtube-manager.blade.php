@@ -399,7 +399,7 @@
                             <img src="{{ $videoCover->temporaryUrl() }}" alt="Pré-visualização"
                                 class="mt-2 w-full rounded-lg border border-slate-200 object-cover" style="max-height: 140px;">
                         @elseif ($existingVideoCover)
-                            <img src="{{ asset('storage/'.$existingVideoCover) }}" alt="Capa atual"
+                            <img src="{{ Storage::disk('public')->url($existingVideoCover) }}" alt="Capa atual"
                                 class="mt-2 rounded-lg border border-slate-200 object-cover" style="max-height: 140px;">
                         @endif
                     </div>
@@ -485,7 +485,7 @@
                             <img src="{{ $playlistCover->temporaryUrl() }}" alt="Pré-visualização"
                                 class="mt-2 w-full rounded-lg border border-slate-200 object-cover" style="max-height: 140px;">
                         @elseif ($existingPlaylistCover)
-                            <img src="{{ asset('storage/'.$existingPlaylistCover) }}" alt="Capa atual"
+                            <img src="{{ Storage::disk('public')->url($existingPlaylistCover) }}" alt="Capa atual"
                                 class="mt-2 rounded-lg border border-slate-200 object-cover" style="max-height: 140px;">
                         @endif
                     </div>
