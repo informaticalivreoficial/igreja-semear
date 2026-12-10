@@ -1,3 +1,36 @@
+# Igreja Semear - Cloudflare R2 (uploads) - Status: Corrigido ✅
+
+## O erro
+`Class "League\Flysystem\AwsS3V3\PortableVisibilityConverter" not found` em toda página que tocava o `Storage` (manutenção, topo do admin, site). O `.env` foi apontado para o R2, mas o pacote do driver S3 nunca foi instalado.
+
+## O que foi feito
+
+1. **Pacote**: `league/flysystem-aws-s3-v3:^3.0` instalado (`composer.json`/`composer.lock`). Sem ele o Laravel não cria o disco `s3`.
+2. **`config/filesystems.php`**:
+   - O disco **`public`** agora aponta para o R2 quando `R2_BUCKET` + `R2_ACCESS_KEY_ID` estão preenchidos (senão continua local, para dev). Antes o app **gravava** em `Storage::disk('public')` local e **lia** por `Storage::disk()` (R2) — nenhuma imagem enviada aparecia.
+   - `R2_ROOT` virou o `root` do disco: o que fica no banco continua relativo (`slides/x.webp`) e o objeto cai em `semearubatub/slides/x.webp`.
+   - **`R2_URL` NÃO pode incluir a pasta**: o Laravel prefixa o `root` sozinho em `Storage::url()` (incluir a pasta gerava `.../semearubatub/semearubatub/...`).
+   - `default` aceita `FILESYSTEM_DISK` (padrão Laravel 10) e mantém `FILESYSTEM_DRIVER` como fallback.
+   - `.env.example` documenta o bloco `R2_*` e `LIVEWIRE_TMP_DISK`.
+3. **Livewire**: uploads temporários movidos para o disco local (`AppServiceProvider`: `livewire.temporary_file_upload.disk`). Com o padrão no S3 o Livewire quebrava inputs com `multiple` (`S3DoesntSupportMultipleFileUploads`).
+4. **`App\Support\Uploads`** (novo): ponto único de leitura/escrita do disco público.
+   - `exists()` **cacheado** (7 dias) e invalidado em `put`/`delete` — cada `exists()` no R2 é um HTTP de ~200ms e a home fazia dezenas (**3.9s → 0.22s**, blog 5.9s → 0.07s com cache quente).
+   - `url()` cai no placeholder quando o arquivo não existe; `urlOrNull()` gera a URL sem checar (previews).
+   - `put()`/`store()` **lançam exceção** quando o upload falha (o disco usa `throw => false`, então antes o admin salvava "com sucesso" e a imagem não subia).
+   - Models (`Config`, `Post`, `PostGb`, `Slide`, `YoutubeVideo`, `YoutubePlaylist`) e blades agora usam `Uploads` em vez de `Storage::`/`asset('storage/...')`.
+5. **`storage:sync-r2`** (novo comando): envia para o bucket o que existe em `storage/app/public` mas não no R2 (`--dry-run`, `--force`), ignorando `livewire-tmp/` e `cache/`. Já rodado: 22 arquivos (17 já existiam, 5 de `posts/19` enviados).
+
+## Testes
+`UploadsTest` (6 testes: placeholder, URL do disco, store, delete, cache, sync abortando fora do R2). `phpunit.xml` agora força disco local e R2 vazio (suíte não bate no bucket). `DashboardAnalyticsTest` congelado no tempo (a janela de 6 meses era relativa a "hoje" e quebrava a cada mês). **Suíte: 100 testes passando (303 assertions)**.
+
+## Para continuar
+- [ ] No servidor: `composer install`, conferir `R2_*` no `.env` e `php artisan config:clear` + `php artisan storage:sync-r2`.
+- [ ] Cache frio: a primeira visita paga ~200ms por imagem nova (aquece em seguida; `storage:sync-r2` já aquece o dos arquivos locais).
+- [ ] Posts antigos do seeder apontam para imagens que nunca existiram (`posts/UtTF...jpg`) — caem no placeholder, é dado de demo.
+- [ ] `R2_URL` deve ser o domínio público do bucket (r2.dev ou domínio custom), **sem** a pasta do site.
+
+---
+
 # Igreja Semear - Bug: método `WebController::manutencao` inexistente - Corrigido ✅
 
 ## O que foi feito
