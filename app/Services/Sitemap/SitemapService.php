@@ -9,38 +9,38 @@ class SitemapService
 {
     public function build(): string
     {
-        $base = url('/');
-
+        // URLs montadas pelas rotas nomeadas para o sitemap não sair do ar
+        // quando alguma página muda de caminho.
         $items = [
-            [$base.'/', Carbon::now()->toDateString(), 'daily', '1.0'],
-            [$base.'/pagina/sobre-a-igreja', null, 'monthly', '0.8'],
-            [$base.'/ministerios', null, 'monthly', '0.8'],
-            [$base.'/pagina/cultos-e-horarios', null, 'weekly', '0.8'],
-            [$base.'/pagina/pregacoes', null, 'monthly', '0.6'],
-            [$base.'/pagina/galeria-de-fotos', null, 'monthly', '0.5'],
-            [$base.'/pagina/localizacao', null, 'monthly', '0.6'],
-            [$base.'/pagina/doacoes', null, 'monthly', '0.6'],
-            [$base.'/eventos', null, 'weekly', '0.7'],
-            [$base.'/blog', null, 'daily', '0.9'],
-            [$base.'/noticias', null, 'daily', '0.9'],
-            [$base.'/pedido-de-oracao', null, 'monthly', '0.6'],
-            [$base.'/cultos-online', null, 'daily', '0.7'],
-            [$base.'/pregacoes', null, 'daily', '0.7'],
-            [$base.'/atendimento', null, 'monthly', '0.5'],
-            [$base.'/politica-de-privacidade', null, 'yearly', '0.3'],
+            [route('web.home'), Carbon::now()->toDateString(), 'daily', '1.0'],
+            [route('web.ministerios'), null, 'monthly', '0.8'],
+            [route('web.eventos'), null, 'weekly', '0.7'],
+            [route('web.blog.artigos'), null, 'daily', '0.9'],
+            [route('web.noticias'), null, 'daily', '0.9'],
+            [route('web.cultos'), null, 'daily', '0.7'],
+            [route('web.pregacoes'), null, 'daily', '0.7'],
+            [route('web.pedido-oracao'), null, 'monthly', '0.6'],
+            [route('web.doacoes'), null, 'monthly', '0.6'],
+            [route('web.atendimento'), null, 'monthly', '0.5'],
+            [route('web.politica'), null, 'yearly', '0.3'],
         ];
 
         $posts = Post::where('status', 1)
-            ->whereIn('type', ['artigo', 'noticia'])
+            ->whereIn('type', ['artigo', 'noticia', 'pagina'])
             ->get();
 
         foreach ($posts as $post) {
-            $route = $post->type === 'noticia' ? 'web.noticia' : 'web.blog.artigo';
+            [$route, $freq, $priority] = match ($post->type) {
+                'noticia' => ['web.noticia', 'daily', '0.7'],
+                'pagina' => ['web.pagina', 'monthly', '0.8'],
+                default => ['web.blog.artigo', 'weekly', '0.7'],
+            };
+
             $items[] = [
                 route($route, ['slug' => $post->slug]),
                 optional($post->publish_at)->toDateString(),
-                $post->type === 'noticia' ? 'daily' : 'weekly',
-                '0.7',
+                $freq,
+                $priority,
             ];
         }
 
