@@ -1,3 +1,46 @@
+# Igreja Semear - Produção (Coolify): 500, sitemap e cron - Status: Corrigido ✅
+
+## Acesso
+- Coolify: `https://painel.informaticalivre.com.br` (API token em `~/.config/informaticalivre-infra/coolify-api-token.txt`).
+- App **Igreja Semear**: uuid `6fyfh16vq1fen4f6d6lbksd1`, domínios `https://semearubatuba.com.br` + `www`.
+- Deploy: `POST /api/v1/deploy?uuid=6fyfh16vq1fen4f6d6lbksd1` (o endpoint mudou: GET responde 405). Cada push na `main` já dispara deploy automático pelo webhook do GitHub.
+- Logs: `ssh -p 16376 root@161.97.80.92 'docker exec <container> grep -a ERROR storage/logs/laravel.log'`.
+- Push no GitHub exige `git push git@github.com:informaticalivreoficial/igreja-semear.git main` (HTTPS não tem credencial no host; a chave SSH `~/.ssh/id_ed25519` funciona).
+
+## 1. O 500 em produção
+Produção rodava o código antigo (`49c4c3a`) com as variáveis do R2 — ou seja, o **mesmo erro** do `PortableVisibilityConverter` já corrigido aqui, só que nunca tinha sido deployado. Bastou push + deploy (`54e1696`). Site voltou 200.
+
+## 2. `TrustProxies` (`$proxies = '*'`)
+O site fica atrás do Traefik do Coolify, que termina o TLS e manda `X-Forwarded-Proto: https`. Com `$proxies` vazio o Laravel ignora o header, acha que a requisição é `http` e gerava `Location: http://semearubatuba.com.br/manutencao` (o visitante pagava um 307 extra para voltar ao https). Agora o redirect vai direto para `https://`.
+
+## 3. `sitemap:generate` quebrado (falhava no cron)
+O comando era uma **cópia antiga** e chamava rotas que não existem mais (`web.privacy`, `web.cookies`, `web.blog.show`, `web.blog.page`) → `RouteNotFoundException`. O admin usava o `SitemapService` novo, então o problema só aparecia no cron.
+- `GenerateSitemap` agora só delega para `App\Services\Sitemap\SitemapService::generateFile()`.
+- `SitemapService::build()` passou a montar as URLs por **rota nomeada** (antes eram caminhos fixos, alguns errados: `/pagina/doacoes`, `/pagina/pregacoes`...) e inclui as páginas (`type=pagina`) publicadas. Saída: 27 URLs.
+
+## 4. `/sitemap.xml` (404 em produção)
+O arquivo é gerado em `public/sitemap.xml` **dentro do container** e some a cada deploy; e, quando dois containers coexistiam, o Traefik alternava entre eles (um com arquivo, outro sem) — daí o 404.
+- Nova rota `GET /sitemap.xml` (`web.sitemap.xml`) → `WebController@sitemap` → `SitemapService::build()`, sem depender do filesystem. Se o arquivo existir, o nginx serve o estático; se não, o Laravel responde igual.
+- O `MaintenanceMode` **não bloqueia** `web.sitemap`/`web.sitemap.xml` (é metadado de SEO e o botão "Visualizar Sitemap" do admin).
+- Validado em produção: `200 application/xml`, 27 `<url>`, inclusive com manutenção ativa.
+
+## 5. Cron diário no Coolify (10h de Brasília)
+Não havia **nenhuma** scheduled task no Coolify — ou seja, `sitemap:generate`, `notifications:clean-old` e `app:clear-logs` (do `App\Console\Kernel`) **nunca** rodaram em produção.
+- Criada via API: `POST /api/v1/applications/{uuid}/scheduled-tasks`
+  - `name`: `Laravel scheduler (10h Brasilia)`, `command`: `php artisan schedule:run`
+  - `frequency`: `0 13 * * *` — **o cron do Coolify é avaliado no timezone do servidor, que é UTC** (`server_timezone` nas configurações do servidor). 13:00 UTC = 10:00 de Brasília (UTC-3, sem horário de verão). Por isso **não** usar `0 10 * * *` (rodaria às 7h).
+  - `container`: vazio. Com um único container em execução o Coolify aceita; preencher o nome (`<uuid>-<timestamp>`) quebraria a cada deploy.
+- `POST .../scheduled-tasks/{task_uuid}/execute` roda na hora (usado para validar): as 3 tarefas retornam `DONE`.
+- Sem as 3 tarefas, o `schedule:run` roda todas as `everyMinute()` do Kernel de uma vez, uma vez por dia.
+
+## Para continuar
+- [ ] Alternativa mais correta para o horário: trocar `server_timezone` do servidor para `America/Sao_Paulo` no Coolify (afeta também os outros apps e o docker cleanup global). Enquanto isso, `0 13 * * *` está correto.
+- [ ] Modo manutenção segue **ativo** em produção (`/` → `/manutencao`); desativar em `/admin/configuracoes` quando for publicar.
+- [ ] Deploys cancelados pelo painel podem deixar container órfão no ar (aconteceu com um deploy duplicado); nesse caso `docker rm -f <container>` no host.
+- Suíte: **104 testes passando (320 assertions)**; `SitemapTest` cobre comando, URLs e `/sitemap.xml` com manutenção ativa.
+
+---
+
 # Igreja Semear - Cloudflare R2 (uploads) - Status: Corrigido ✅
 
 ## O erro
