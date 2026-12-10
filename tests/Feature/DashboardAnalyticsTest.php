@@ -35,6 +35,9 @@ class DashboardAnalyticsTest extends TestCase
 
     public function test_monthly_visits_are_aggregated_by_month(): void
     {
+        // Congela a data: a janela de 6 meses é relativa a "hoje".
+        $this->travelTo(Carbon::parse('2026-08-10 12:00:00'));
+
         Analytics::fake($this->fakeRows());
 
         $data = (new AnalyticsService)->monthlyVisits(6);
