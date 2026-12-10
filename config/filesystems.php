@@ -1,5 +1,39 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Cloudflare R2
+|--------------------------------------------------------------------------
+|
+| O bucket é compartilhado entre vários sites: cada site fica dentro de
+| uma "pasta" (R2_ROOT). Usamos o "root" do disco S3 para que essa pasta
+| seja aplicada de forma transparente — no banco gravamos apenas
+| "slides/abc.webp" e o arquivo vai para "pasta-do-site/slides/abc.webp".
+|
+| A URL pública é só a base do bucket: o Laravel acrescenta o "root"
+| sozinho ao gerar o link (Storage::url() → base + pasta + caminho).
+|
+*/
+$r2Root = trim((string) env('R2_ROOT', ''), '/');
+$r2Url = rtrim((string) env('R2_URL', ''), '/');
+$r2Enabled = filled(env('R2_BUCKET')) && filled(env('R2_ACCESS_KEY_ID'));
+
+$r2 = [
+    'driver' => 's3',
+    'key' => env('R2_ACCESS_KEY_ID'),
+    'secret' => env('R2_SECRET_ACCESS_KEY'),
+    'region' => env('R2_REGION', 'auto'),
+    'bucket' => env('R2_BUCKET'),
+    'endpoint' => env('R2_ENDPOINT') ?: 'https://'.env('R2_ACCOUNT_ID').'.r2.cloudflarestorage.com',
+    'use_path_style_endpoint' => (bool) env('R2_USE_PATH_STYLE_ENDPOINT', false),
+    'root' => $r2Root,
+    'throw' => false,
+];
+
+if ($r2Url !== '') {
+    $r2['url'] = $r2Url;
+}
+
 return [
 
     /*
@@ -13,7 +47,7 @@ return [
     |
     */
 
-    'default' => env('FILESYSTEM_DRIVER', 'local'),
+    'default' => env('FILESYSTEM_DISK', env('FILESYSTEM_DRIVER', 'public')),
 
     /*
     |--------------------------------------------------------------------------
@@ -35,12 +69,18 @@ return [
             'root' => storage_path('app'),
         ],
 
-        'public' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
-            'visibility' => 'public',
-        ],
+        // Disco de uploads público. Quando o R2 está configurado ele aponta
+        // para o bucket (é o mesmo disco "r2" abaixo), então tanto
+        // Storage::disk() quanto Storage::disk('public') leem e gravam no
+        // mesmo lugar. Sem R2 configurado, cai no disco local (dev).
+        'public' => $r2Enabled
+            ? $r2
+            : [
+                'driver' => 'local',
+                'root' => storage_path('app/public'),
+                'url' => env('APP_URL').'/storage',
+                'visibility' => 'public',
+            ],
 
         's3' => [
             'driver' => 's3',
@@ -53,20 +93,7 @@ return [
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
         ],
 
-        'r2' => [
-            'driver' => 's3',
-            'key' => env('R2_ACCESS_KEY_ID'),
-            'secret' => env('R2_SECRET_ACCESS_KEY'),
-            'region' => env('R2_REGION', 'auto'),
-            'bucket' => env('R2_BUCKET'),
-            'url' => env('R2_URL'),
-            'endpoint' => env('R2_ENDPOINT', 'https://'.env('R2_ACCOUNT_ID').'.r2.cloudflarestorage.com'),
-            'use_path_style_endpoint' => env('R2_USE_PATH_STYLE_ENDPOINT', false),
-            'throw' => false,
-            // Prefixo do site dentro do bucket (ex.: "fecampea"). Usado por
-            // storage_prefix() em app/Helpers/funcoesGlobais.php. Sem barra.
-            'site_prefix' => env('R2_ROOT', ''),
-        ],
+        'r2' => $r2,
 
     ],
 
