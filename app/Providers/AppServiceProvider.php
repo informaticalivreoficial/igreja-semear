@@ -29,6 +29,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useTailwind();
 
+        // Uploads temporários do Livewire ficam no disco local: o driver S3
+        // (R2) não suporta inputs com "multiple" e temporários não devem
+        // ocupar o bucket.
+        config(['livewire.temporary_file_upload.disk' => env('LIVEWIRE_TMP_DISK', 'local')]);
+
         try {
             $configuracoes = Config::find(1);
         } catch (\Throwable) {
